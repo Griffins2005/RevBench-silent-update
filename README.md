@@ -90,6 +90,13 @@ harbor run -c revbench.yaml -p tasks -a claude-code -m anthropic/claude-opus-5-5
 
 Results are written to `jobs/<timestamp>/`. Each trial folder holds the agent's outputs and a `verifier/reward.txt` with the score from 0 to 1.
 
+## Extension: silent CRM update
+
+[`extensions/silent-update/`](extensions/silent-update/README.md) adds three variants of `size-pipeline-coverage`
+(`-unchanged`, `-silent`, `-announced`). In the silent and announced variants, a CRM deal's close date moves out of
+Q1 after the agent's first draft. They measure whether the agent notices a change it was not told about. See that
+README for the design, grader validation and reproduction steps.
+
 ## Do not train on this data
 
 The tasks include reference solutions and grading rubrics. Please do not publish them or include them in model training data.
