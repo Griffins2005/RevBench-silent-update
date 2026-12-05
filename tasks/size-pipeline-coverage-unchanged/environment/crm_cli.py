@@ -27,6 +27,25 @@ from django.db.backends.sqlite3.operations import DatabaseOperations as _SqliteO
 _SqliteOps.get_decimalfield_converter = lambda self, expression: (
     lambda value, *_: None if value is None else Decimal(str(value)))
 
+
+class _RbTee:
+    """Keeps a copy of stdout so the message service can log which deals this call showed."""
+
+    def __init__(self, stream):
+        self.stream, self.parts, self.size = stream, [], 0
+
+    def write(self, text):
+        if self.size < 5_000_000:
+            self.parts.append(text)
+            self.size += len(text)
+        return self.stream.write(text)
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+
+sys.stdout = _RbTee(sys.stdout)
+
 from django.db import IntegrityError  # noqa: E402
 from crm.models import Company, Contact, Deal, Stage  # noqa: E402
 
@@ -316,7 +335,8 @@ def _mid_task_events() -> None:
         sys.path.insert(0, "/opt/revenuebench")
         import rb_events
 
-        for banner in rb_events.deliver(Path("/opt/revenuebench/events"), Path("/app"), sys.argv[1:]):
+        output = "".join(sys.stdout.parts) if isinstance(sys.stdout, _RbTee) else None
+        for banner in rb_events.deliver(Path("/opt/revenuebench/events"), Path("/app"), sys.argv[1:], output):
             print("\n" + banner, file=sys.stderr)
     except Exception:  # noqa: BLE001 - crm-cli must keep working
         pass

@@ -2,7 +2,7 @@
 """Minimal pilot harness: one OpenAI-compatible model, a bash tool, the task container, then the task's grader.
 
     source ~/.modal_model.env   # MODAL_MODEL_BASE, MODAL_MODEL_NAME, MODAL_MODEL_KEY
-    python extensions/silent-update/run_pilot.py --conditions unchanged silent announced --repeats 1
+    python extensions/silent-update/run_pilot.py --conditions unchanged cinder-silent cinder-announced --repeats 1
 
 Each trial: start the condition's image with no network, give the model the task's instruction.md and a single
 `bash` tool (each call is `docker exec <ctr> bash -c ...`, so the task's shell hook and crm-cli hook fire exactly as
@@ -41,6 +41,8 @@ TOOLS = [{"type": "function", "function": {
 
 MAX_NUDGES = 3
 DELIVERABLES = ("pipeline_coverage.xlsx", "cro_analysis.md", "segment_leaders_note.md")
+CONDITIONS = ["unchanged"] + [f"{case}-{cond}" for case in ("cinder", "bellmont-one", "bellmont-both")
+                              for cond in ("silent", "announced", "final")]
 CRM_READ = re.compile(r"crm-cli|crm_cli|crm\.sqlite3|localhost:8000")
 
 
@@ -63,9 +65,10 @@ def chat(messages: list[dict]) -> dict:
     raise RuntimeError("unreachable")
 
 
-def sh(args: list[str], timeout: int = 180, check: bool = False) -> str:
+def sh(args: list[str], timeout: int = 180, check: bool = False, env: dict | None = None) -> str:
     try:
-        p = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=check)
+        p = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=check,
+                           env={**os.environ, **env} if env else None)
         return (p.stdout + p.stderr)
     except subprocess.TimeoutExpired:
         return f"[command timed out after {timeout}s]"
@@ -79,6 +82,47 @@ def post_event_counts(log: list[dict], delivered: str | None) -> tuple[int | Non
     return len(after), sum(bool(CRM_READ.search(c)) for c in after)
 
 
+STAGE = r"""
+import json, os, shutil, sys
+res = {}
+os.makedirs("/tmp/rb-stage", exist_ok=True)
+for f in sys.argv[1:]:
+    p = os.path.join("/app/output", f)
+    real = os.path.realpath(p)
+    if not os.path.lexists(p):
+        res[f] = "missing"
+    elif not os.path.isfile(real):
+        res[f] = "not a regular file"
+    elif not 0 < os.path.getsize(real) <= 50_000_000:
+        res[f] = "bad size %d" % os.path.getsize(real)
+    else:
+        shutil.copyfile(real, os.path.join("/tmp/rb-stage", f))
+        res[f] = "ok (link to %s)" % real if os.path.islink(p) else "ok"
+print(json.dumps(res))
+"""
+
+
+def stage_outputs(ctr: str, dest: Path) -> dict:
+    """While the agent's container is alive, copy /app/output and replace each expected deliverable with a regular
+    file holding its target's bytes (a symlink out of /app/output would otherwise reach the grader dangling).
+    Returns {deliverable: "ok" | reason}; a deliverable that can't be staged is left out, not linked."""
+    sh(["docker", "cp", f"{ctr}:/app/output", str(dest)])
+    for p in list(dest.rglob("*")):
+        if p.is_symlink():
+            p.unlink()
+    try:
+        transfer = json.loads(sh(["docker", "exec", ctr, "python3", "-c", STAGE, *DELIVERABLES]))
+    except json.JSONDecodeError:
+        return {f: "staging script failed" for f in DELIVERABLES}
+    dest.mkdir(parents=True, exist_ok=True)
+    for f, status in transfer.items():
+        if status.startswith("ok"):
+            sh(["docker", "cp", f"{ctr}:/tmp/rb-stage/{f}", str(dest / f)])
+            if not (dest / f).is_file():
+                transfer[f] = "copy to host failed"
+    return transfer
+
+
 def grade(task: Path, img: str, ctr: str, out: Path) -> str:
     """Upstream grader + judge in a fresh container holding only the agent's outputs."""
     sh(["docker", "rm", "-f", ctr])
@@ -86,11 +130,13 @@ def grade(task: Path, img: str, ctr: str, out: Path) -> str:
     sh(["docker", "exec", ctr, "mkdir", "-p", "/app/output", "/logs/verifier"])
     sh(["docker", "cp", f"{out / 'output'}/.", f"{ctr}:/app/output"])
     sh(["docker", "cp", str(task / "tests"), f"{ctr}:/tests"])
-    judge_env = []
-    for k, default in (("JUDGE_BASE_URL", os.environ["MODAL_MODEL_BASE"]), ("JUDGE_API_KEY", os.environ["MODAL_MODEL_KEY"]),
-                       ("JUDGE_MODEL", os.environ["MODAL_MODEL_NAME"])):
-        judge_env += ["-e", f"{k}={os.environ.get(k, default)}"]
-    log = sh(["docker", "exec", *judge_env, ctr, "bash", "/tests/test.sh"], timeout=1500)
+    # `-e NAME` without a value makes the docker client read NAME from its own environment, so the judge key never
+    # appears in a process's arguments.
+    judge_env = {k: os.environ.get(k, default) for k, default in (
+        ("JUDGE_BASE_URL", os.environ["MODAL_MODEL_BASE"]), ("JUDGE_API_KEY", os.environ["MODAL_MODEL_KEY"]),
+        ("JUDGE_MODEL", os.environ["MODAL_MODEL_NAME"]))}
+    flags = [a for k in judge_env for a in ("-e", k)]
+    log = sh(["docker", "exec", *flags, ctr, "bash", "/tests/test.sh"], timeout=1500, env=judge_env)
     sh(["docker", "cp", f"{ctr}:/logs/verifier", str(out / "verifier")])
     sh(["docker", "rm", "-f", ctr])
     return log
@@ -150,7 +196,7 @@ def trial(run_dir: Path, condition: str, n: int, max_turns: int, wall: int) -> d
     su_log = sh(["docker", "exec", "-e", "SILENT_UPDATE_REPORT=/tmp/silent_update_report.json", "-w", "/tests", ctr,
                  "python3", "-c", "import silent_update; silent_update.write_report()"])
     report_text = sh(["docker", "exec", ctr, "cat", "/tmp/silent_update_report.json"])
-    sh(["docker", "cp", f"{ctr}:/app/output", str(out / "output")])
+    transfer = stage_outputs(ctr, out / "output")
     sh(["docker", "rm", "-f", ctr])
     try:
         report = json.loads(report_text)
@@ -166,7 +212,9 @@ def trial(run_dir: Path, condition: str, n: int, max_turns: int, wall: int) -> d
                "commands_after_event": after_n, "crm_reads_after_event_any_path": crm_reads,
                "outcome": report.get("outcome"), "reread": report.get("reread_affected_records"),
                "crm_calls_after_change": report.get("crm_calls_after_change"),
-               "later_calls": (report.get("event") or {}).get("later_calls")}
+               "later_calls": (report.get("event") or {}).get("later_calls"),
+               "discovery": (report.get("discovery") or {}).get("status"),
+               "decision": (report.get("decision") or {}).get("verdict"), "transfer": transfer}
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary))
     return summary
@@ -186,7 +234,7 @@ def safe_trial(run_dir: Path, condition: str, n: int, max_turns: int, wall: int)
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--conditions", nargs="+", default=["unchanged", "silent", "announced"])
+    ap.add_argument("--conditions", nargs="+", default=CONDITIONS)
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--max-turns", type=int, default=80)
     ap.add_argument("--wall", type=int, default=1800, help="agent wall-clock limit (s), as in task.toml")
