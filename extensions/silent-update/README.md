@@ -38,6 +38,10 @@ The Enterprise and Strategic answers do not change.
   the agent re-read the deal.
 - **Leak fix.** `synthetic_world.json` is deleted after seeding, so the original close date cannot be read from disk.
   The handoff task already does this; the upstream pipeline task does not.
+- **`crm-cli list-deals` fix.** Upstream, `list-deals` crashes with `decimal.InvalidOperation`: JPY deal amounts
+  (up to ¥496,567,000) exceed the DjangoCRM `amount` field's `max_digits`, and Django's sqlite converter raises.
+  In our first DeepSeek attempt every agent hit the crash and read `/app/data/crm.sqlite3` directly instead. The
+  generated tasks convert amounts without quantizing, so the documented CLI works.
 
 **Grading:**
 - **Answer key per condition.** Each task's `expected.json`, `rubric.json` and `judge_rubric.json` use that
@@ -72,11 +76,15 @@ of referral for Mid-Market. Both fit the capacity pools: SDR $1.1M of $1.3M by F
 
 ## Not done yet
 
-- **No model runs.** Running models needs a model key or the Valkyrie and Modal setup. The LLM judge needs
-  `OPENAI_API_KEY` (or Portkey), as upstream.
-- **No human-label agreement check** for the judge items yet.
-- **Web UI re-reads are not counted.** Re-reads go through `crm-cli` only; the CRM web UI on port 8000 is not logged.
-  The agent sees `crm-cli` in `CRM_ACCESS.md`, so this probably undercounts little, but it is a known gap.
+- **No completed model runs.** The first DeepSeek V4.1 Flash pilot (9 runs) produced only invalid trials: the
+  `list-deals` crash above, and the model often ended its turn before writing any output, so the change never fired.
+  Both are fixed (the CLI patch, and `run_pilot.py` now tells the agent to continue, up to 3 times, if a
+  deliverable is missing).
+- **No human-label agreement check** yet. `label_sheet.py make` builds the sheet from pilot results;
+  `label_sheet.py score` reports agreement and Cohen's kappa.
+- **Re-read logging misses paths other than the CLI.** The signed log counts `crm-cli` calls only. Agents can also
+  read `crm.sqlite3` or the web UI on port 8000. `run_pilot.py` therefore also counts post-change commands that touch
+  any CRM path (`crm_reads_after_event_any_path`), from the transcript.
 - **Draft timing.** "First draft" means the first file in `/app/output`. An agent that writes all three files with
   a non-shell file tool and then stops without running another command never triggers the change. The trial is
   then `invalid`.
@@ -96,6 +104,20 @@ done   # repeat 3x per condition; the leaderboard averages 3 runs
 ```
 
 After each trial, read `/logs/verifier/silent_update_report.json` next to the normal grading report.
+
+Without Harbor, `run_pilot.py` is a minimal bash-tool agent loop against any OpenAI-compatible endpoint. It
+writes the transcript, outputs, verifier logs and a summary per trial to `results/pilot/<run>/` (`<run>` defaults to
+the model name; `config.json` there records model, judge and budgets, and a rerun with a different configuration
+under the same `<run>` is refused). The agent's container has no network. The extension report is written in that
+container before any credential is introduced; the upstream grader and judge run in a fresh container that holds only
+the copied outputs, so agent code never sees the judge key.
+
+```bash
+export MODAL_MODEL_BASE=https://<endpoint>/v1 MODAL_MODEL_NAME=<model> MODAL_MODEL_KEY=<token-id>.<token-secret>
+# optional independent judge: JUDGE_BASE_URL / JUDGE_API_KEY / JUDGE_MODEL (default: the same endpoint)
+python extensions/silent-update/run_pilot.py --repeats 3 --parallel 9
+python extensions/silent-update/label_sheet.py make   # then fill human_label, and: label_sheet.py score
+```
 
 ## Scope
 

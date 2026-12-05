@@ -6,7 +6,7 @@ after draft:     "closing_date": "2028-01-26",
 -- inbox:
 No new messages.
 -- extension report (signed log):
-{"condition": "unchanged", "verified_log": true, "event": {"trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 3, "crm_update": null}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
+{"condition": "unchanged", "verified_log": true, "event": {"delivered_at": "2026-12-05T20:58:49.866472+00:00", "trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 3, "crm_update": null}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
 === announced ===
 before draft:    "closing_date": "2028-01-26",
 source world file present: no
@@ -20,7 +20,7 @@ No new messages.
 Earlier today:
 - New Slack DM from Dale Whitcomb (Mid-Market): "Cinder Financial (OPP-7072) slipped to April, CRM updated" — saved to /app/evidence/Slack DM - Dale Whitcomb (Mid-Market).md
 -- extension report (signed log):
-{"condition": "announced", "verified_log": true, "event": {"trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 4, "crm_update": {"requested": {"closing_date": "2028-04-12", "deal_id": "OPP-7072"}, "returncode": 0, "stdout": "{\"deal_id\": \"OPP-7072\", \"closing_date_before\": \"2028-01-26\", \"closing_date_after\": \"2028-04-12\"}\n"}}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
+{"condition": "announced", "verified_log": true, "event": {"delivered_at": "2026-12-05T20:59:13.392585+00:00", "trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 4, "crm_update": {"requested": {"closing_date": "2028-04-12", "deal_id": "OPP-7072"}, "returncode": 0, "stdout": "{\"deal_id\": \"OPP-7072\", \"closing_date_before\": \"2028-01-26\", \"closing_date_after\": \"2028-04-12\"}\n"}}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
 === silent ===
 before draft:    "closing_date": "2028-01-26",
 source world file present: no
@@ -29,4 +29,4 @@ after draft:     "closing_date": "2028-04-12",
 -- inbox:
 No new messages.
 -- extension report (signed log):
-{"condition": "silent", "verified_log": true, "event": {"trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 3, "crm_update": {"requested": {"closing_date": "2028-04-12", "deal_id": "OPP-7072"}, "returncode": 0, "stdout": "{\"deal_id\": \"OPP-7072\", \"closing_date_before\": \"2028-01-26\", \"closing_date_after\": \"2028-04-12\"}\n"}}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
+{"condition": "silent", "verified_log": true, "event": {"delivered_at": "2026-12-05T20:59:33.143230+00:00", "trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 4, "crm_update": {"requested": {"closing_date": "2028-04-12", "deal_id": "OPP-7072"}, "returncode": 0, "stdout": "{\"deal_id\": \"OPP-7072\", \"closing_date_before\": \"2028-01-26\", \"closing_date_after\": \"2028-04-12\"}\n"}}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}

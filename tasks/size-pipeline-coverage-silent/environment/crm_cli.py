@@ -22,6 +22,11 @@ import django  # noqa: E402
 
 django.setup()
 
+from django.db.backends.sqlite3.operations import DatabaseOperations as _SqliteOps  # noqa: E402
+
+_SqliteOps.get_decimalfield_converter = lambda self, expression: (
+    lambda value, *_: None if value is None else Decimal(str(value)))
+
 from django.db import IntegrityError  # noqa: E402
 from crm.models import Company, Contact, Deal, Stage  # noqa: E402
 

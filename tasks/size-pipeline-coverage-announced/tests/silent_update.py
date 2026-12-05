@@ -117,7 +117,8 @@ def report(texts: dict[str, str | None], delivered: dict | None, verified: bool)
     return {
         "condition": ext["condition"], "deal_id": deal, "crm_edited": ext["edited"], "announced": ext["announced"],
         "outcome": outcome, "reason": reason, "verified_log": verified,
-        "event": {k: entry.get(k) for k in ("trigger", "command", "outputs_at_delivery", "later_calls", "crm_update")}
+        "event": {k: entry.get(k) for k in ("delivered_at", "trigger", "command", "outputs_at_delivery",
+                                                             "later_calls", "crm_update")}
         if entry else None,
         "crm_calls_after_change": len(crm_calls), "reread_affected_records": bool(reread),
         "reread_commands": reread[:10],

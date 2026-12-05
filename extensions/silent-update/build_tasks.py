@@ -67,6 +67,13 @@ def patch_environment(env: Path, condition: str) -> None:
 
     cli = env / "crm_cli.py"
     text = rep(cli.read_text(), "import argparse\n", "import argparse\nimport atexit\n")
+    # Upstream bug: JPY deal amounts exceed the DecimalField's max_digits, so Django's sqlite converter raises
+    # decimal.InvalidOperation and `crm-cli list-deals` crashes; agents then read crm.sqlite3 directly, which
+    # bypasses the re-read log. Convert amounts without quantizing so the CLI works.
+    text = rep(text, "django.setup()\n", "django.setup()\n\n"
+               "from django.db.backends.sqlite3.operations import DatabaseOperations as _SqliteOps  # noqa: E402\n\n"
+               "_SqliteOps.get_decimalfield_converter = lambda self, expression: (\n"
+               "    lambda value, *_: None if value is None else Decimal(str(value)))\n")
     cli.write_text(text.rstrip("\n").replace('\nif __name__ == "__main__":', '''
 
 
