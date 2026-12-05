@@ -6,7 +6,7 @@ after draft:     "closing_date": "2028-01-26",
 -- inbox:
 No new messages.
 -- extension report (signed log):
-{"condition": "unchanged", "verified_log": true, "event": {"trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 3, "crm_update": null}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
+{"condition": "unchanged", "verified_log": true, "event": {"trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 4, "crm_update": null}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
 === announced ===
 before draft:    "closing_date": "2028-01-26",
 source world file present: no
