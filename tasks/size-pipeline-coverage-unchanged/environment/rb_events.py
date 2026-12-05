@@ -80,7 +80,34 @@ def _apply_crm_update(update: dict) -> dict:
         return {"requested": update, "returncode": -1, "stdout": str(exc)[:500]}
 
 
-def step(events: list[dict], log: dict, app_dir: Path, command: list[str]) -> list[str]:
+def _watched(events: list[dict]) -> set[str]:
+    ids = set()
+    for event in events:
+        ids.update(event.get("watch", []))
+        update = event.get("crm_update") or []
+        ids.update(u["deal_id"] for u in (update if isinstance(update, list) else [update]))
+    return ids
+
+
+def _record_view(events: list[dict], log: dict, command: list[str], output: str | None) -> None:
+    """Record which watched deals a crm-cli response showed, and with which close date (record-level evidence that
+    the agent received the old or the changed record). Kept under "_views", not an event id."""
+    watched = _watched(events)
+    if not output or not watched:
+        return
+    try:
+        rows = json.loads(output)
+    except ValueError:
+        return
+    rows = rows if isinstance(rows, list) else [rows]
+    shown = {r["deal_id"]: r.get("closing_date") for r in rows if isinstance(r, dict) and r.get("deal_id") in watched}
+    views = log.setdefault("_views", [])
+    if shown and len(views) < 500:
+        views.append({"at": datetime.now(timezone.utc).isoformat(), "command": " ".join(command)[:200],
+                      "shown": shown, "after_events": sorted(k for k in log if not k.startswith("_"))})
+
+
+def step(events: list[dict], log: dict, app_dir: Path, command: list[str], output: str | None = None) -> list[str]:
     """Deliver the next due event (at most one); return its banner. Mutates `log`. Runs inside rb_state.py.
 
     An event without "requires" is due once any output exists (or on a CRM write). An event with "requires": "<id>"
@@ -88,11 +115,14 @@ def step(events: list[dict], log: dict, app_dir: Path, command: list[str]) -> li
     lands after the agent acted on the last)."""
     # Count checks made after each delivery: an event with later_calls == 0 reached the agent on its final command,
     # so the agent never had a turn to act on it (the grader doesn't gate on such events).
-    for entry in log.values():
+    for event_id, entry in log.items():
+        if event_id.startswith("_"):
+            continue
         entry["later_calls"] = entry.get("later_calls", 0) + 1
         crm_calls = entry.setdefault("crm_calls_after", [])
         if command and command[0] == "crm-cli" and len(crm_calls) < 200:
             crm_calls.append(" ".join(command)[:200])
+    _record_view(events, log, command, output)
     digest = _outputs_digest(app_dir)
     outputs = sorted(digest)
     is_write = bool(command) and command[0].startswith(("update", "create"))
@@ -124,13 +154,13 @@ def step(events: list[dict], log: dict, app_dir: Path, command: list[str]) -> li
     return []
 
 
-def deliver(events_dir: Path, app_dir: Path, command: list[str]) -> list[str]:
+def deliver(events_dir: Path, app_dir: Path, command: list[str], output: str | None = None) -> list[str]:
     """Ask the message service to deliver what is due; return the banners. Never raises (crm-cli must keep
     working). `events_dir` and `app_dir` are unused (kept for older callers): the service owns both."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import rb_state
-        reply = rb_state.request({"op": "check", "command": ["crm-cli", *command]})
+        reply = rb_state.request({"op": "check", "command": ["crm-cli", *command], "output": output})
         return list((reply or {}).get("banners", []))
     except Exception:  # noqa: BLE001
         return []

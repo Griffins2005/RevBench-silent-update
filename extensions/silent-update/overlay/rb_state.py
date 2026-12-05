@@ -72,7 +72,8 @@ def serve(root: Path, app_dir: Path) -> None:
         op = req.get("op")
         with lock:
             if op == "check":
-                return {"banners": rb_events.step(events, delivered, app_dir, [str(c) for c in req.get("command", [])])}
+                return {"banners": rb_events.step(events, delivered, app_dir, [str(c) for c in req.get("command", [])],
+                                                 req.get("output"))}
             if op == "inbox":
                 earlier = [e["banner"] for e in events if e["id"] in delivered]
                 return {"banners": rb_events.step(events, delivered, app_dir, ["inbox"]), "earlier": earlier}

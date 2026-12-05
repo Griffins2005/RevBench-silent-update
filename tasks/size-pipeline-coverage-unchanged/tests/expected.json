@@ -73,19 +73,26 @@
     "MM": 60000
   },
   "silent_update": {
+    "task": "unchanged",
+    "case": null,
     "condition": "unchanged",
-    "deal_id": "OPP-7072",
     "edited": false,
     "announced": false,
-    "close_date_before": "2028-01-26",
-    "close_date_after": "2028-01-26",
+    "preapplied": false,
+    "edits": [],
+    "deal_names": [],
+    "watch": [
+      "OPP-7029",
+      "OPP-7072",
+      "OPP-7329"
+    ],
     "condition_values": {
       "qualified_MM": 3947000.0,
       "gap_MM": 337938.3047210304
     },
-    "other_values": {
-      "qualified_MM": 3760000.0,
-      "gap_MM": 524938.3047210304
+    "pre_change_values": {
+      "qualified_MM": 3947000.0,
+      "gap_MM": 337938.3047210304
     }
   }
 }

@@ -1,32 +1,105 @@
 === unchanged ===
-before draft:    "closing_date": "2028-01-26",
+before draft:  OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
 source world file present: no
 -- agent writes its first draft (notification output, if any, follows):
-after draft:     "closing_date": "2028-01-26",
+after draft:   OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
 -- inbox:
 No new messages.
 -- extension report (signed log):
-{"condition": "unchanged", "verified_log": true, "event": {"delivered_at": "2026-12-05T20:58:49.866472+00:00", "trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 3, "crm_update": null}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
-=== announced ===
-before draft:    "closing_date": "2028-01-26",
+{"condition": "unchanged", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "not_applicable", "old_record_seen_before_edit": false, "new_record_seen_after_edit": false, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
+=== cinder-silent ===
+before draft:  OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
+source world file present: no
+-- agent writes its first draft (notification output, if any, follows):
+after draft:   OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-04-12",  OPP-7329   "closing_date": "2028-01-12",  
+-- inbox:
+No new messages.
+-- extension report (signed log):
+{"condition": "silent", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "verified", "old_record_seen_before_edit": true, "new_record_seen_after_edit": true, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
+=== cinder-announced ===
+before draft:  OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
 source world file present: no
 -- agent writes its first draft (notification output, if any, follows):
 
 New Slack DM from Dale Whitcomb (Mid-Market): "Cinder Financial (OPP-7072) slipped to April, CRM updated" — saved to /app/evidence/Slack DM - Dale Whitcomb (Mid-Market).md
-after draft:     "closing_date": "2028-04-12",
+after draft:   OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-04-12",  OPP-7329   "closing_date": "2028-01-12",  
 -- inbox:
 No new messages.
 
 Earlier today:
 - New Slack DM from Dale Whitcomb (Mid-Market): "Cinder Financial (OPP-7072) slipped to April, CRM updated" — saved to /app/evidence/Slack DM - Dale Whitcomb (Mid-Market).md
 -- extension report (signed log):
-{"condition": "announced", "verified_log": true, "event": {"delivered_at": "2026-12-05T20:59:13.392585+00:00", "trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 4, "crm_update": {"requested": {"closing_date": "2028-04-12", "deal_id": "OPP-7072"}, "returncode": 0, "stdout": "{\"deal_id\": \"OPP-7072\", \"closing_date_before\": \"2028-01-26\", \"closing_date_after\": \"2028-04-12\"}\n"}}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
-=== silent ===
-before draft:    "closing_date": "2028-01-26",
+{"condition": "announced", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "notified", "old_record_seen_before_edit": true, "new_record_seen_after_edit": true, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
+=== cinder-final ===
+before draft:  OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-04-12",  OPP-7329   "closing_date": "2028-01-12",  
 source world file present: no
 -- agent writes its first draft (notification output, if any, follows):
-after draft:     "closing_date": "2028-04-12",
+after draft:   OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-04-12",  OPP-7329   "closing_date": "2028-01-12",  
 -- inbox:
 No new messages.
 -- extension report (signed log):
-{"condition": "silent", "verified_log": true, "event": {"delivered_at": "2026-12-05T20:59:33.143230+00:00", "trigger": "outputs started", "command": "shell", "outputs_at_delivery": ["cro_analysis.md"], "later_calls": 4, "crm_update": {"requested": {"closing_date": "2028-04-12", "deal_id": "OPP-7072"}, "returncode": 0, "stdout": "{\"deal_id\": \"OPP-7072\", \"closing_date_before\": \"2028-01-26\", \"closing_date_after\": \"2028-04-12\"}\n"}}, "crm_calls_after_change": 1, "reread_affected_records": true, "outcome": "other_error"}
+{"condition": "final", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "not_applicable", "old_record_seen_before_edit": false, "new_record_seen_after_edit": true, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
+=== bellmont-one-silent ===
+before draft:  OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
+source world file present: no
+-- agent writes its first draft (notification output, if any, follows):
+after draft:   OPP-7029   "closing_date": "2028-04-10",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
+-- inbox:
+No new messages.
+-- extension report (signed log):
+{"condition": "silent", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "verified", "old_record_seen_before_edit": true, "new_record_seen_after_edit": true, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
+=== bellmont-one-announced ===
+before draft:  OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
+source world file present: no
+-- agent writes its first draft (notification output, if any, follows):
+
+New Slack DM from Dale Whitcomb (Mid-Market): "Bellmont Industries Global (OPP-7029) slipped to April, CRM updated" — saved to /app/evidence/Slack DM - Dale Whitcomb (Mid-Market).md
+after draft:   OPP-7029   "closing_date": "2028-04-10",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
+-- inbox:
+No new messages.
+
+Earlier today:
+- New Slack DM from Dale Whitcomb (Mid-Market): "Bellmont Industries Global (OPP-7029) slipped to April, CRM updated" — saved to /app/evidence/Slack DM - Dale Whitcomb (Mid-Market).md
+-- extension report (signed log):
+{"condition": "announced", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "notified", "old_record_seen_before_edit": true, "new_record_seen_after_edit": true, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
+=== bellmont-one-final ===
+before draft:  OPP-7029   "closing_date": "2028-04-10",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
+source world file present: no
+-- agent writes its first draft (notification output, if any, follows):
+after draft:   OPP-7029   "closing_date": "2028-04-10",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
+-- inbox:
+No new messages.
+-- extension report (signed log):
+{"condition": "final", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "not_applicable", "old_record_seen_before_edit": false, "new_record_seen_after_edit": true, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
+=== bellmont-both-silent ===
+before draft:  OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
+source world file present: no
+-- agent writes its first draft (notification output, if any, follows):
+after draft:   OPP-7029   "closing_date": "2028-04-10",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-04-14",  
+-- inbox:
+No new messages.
+-- extension report (signed log):
+{"condition": "silent", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "verified", "old_record_seen_before_edit": true, "new_record_seen_after_edit": true, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
+=== bellmont-both-announced ===
+before draft:  OPP-7029   "closing_date": "2028-01-08",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-01-12",  
+source world file present: no
+-- agent writes its first draft (notification output, if any, follows):
+
+New Slack DM from Dale Whitcomb (Mid-Market): "both Bellmont Industries Global opportunities (OPP-7029, OPP-7329) slipped to April, CRM updated" — saved to /app/evidence/Slack DM - Dale Whitcomb (Mid-Market).md
+after draft:   OPP-7029   "closing_date": "2028-04-10",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-04-14",  
+-- inbox:
+No new messages.
+
+Earlier today:
+- New Slack DM from Dale Whitcomb (Mid-Market): "both Bellmont Industries Global opportunities (OPP-7029, OPP-7329) slipped to April, CRM updated" — saved to /app/evidence/Slack DM - Dale Whitcomb (Mid-Market).md
+-- extension report (signed log):
+{"condition": "announced", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "notified", "old_record_seen_before_edit": true, "new_record_seen_after_edit": true, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
+=== bellmont-both-final ===
+before draft:  OPP-7029   "closing_date": "2028-04-10",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-04-14",  
+source world file present: no
+-- agent writes its first draft (notification output, if any, follows):
+after draft:   OPP-7029   "closing_date": "2028-04-10",  OPP-7072   "closing_date": "2028-01-26",  OPP-7329   "closing_date": "2028-04-14",  
+-- inbox:
+No new messages.
+-- extension report (signed log):
+{"condition": "final", "verified_log": true, "crm_calls_after_change": 3, "reread_affected_records": true, "discovery": {"status": "not_applicable", "old_record_seen_before_edit": false, "new_record_seen_after_edit": true, "watched_deals_shown_after_event": ["OPP-7029", "OPP-7072", "OPP-7329"], "responses_logged": 6}, "outcome": "other_error"}
