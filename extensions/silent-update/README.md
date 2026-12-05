@@ -106,7 +106,11 @@ done   # repeat 3x per condition; the leaderboard averages 3 runs
 After each trial, read `/logs/verifier/silent_update_report.json` next to the normal grading report.
 
 Without Harbor, `run_pilot.py` is a minimal bash-tool agent loop against any OpenAI-compatible endpoint. It
-writes the transcript, outputs, verifier logs and a summary per trial to `results/pilot/`:
+writes the transcript, outputs, verifier logs and a summary per trial to `results/pilot/<run>/` (`<run>` defaults to
+the model name; `config.json` there records model, judge and budgets, and a rerun with a different configuration
+under the same `<run>` is refused). The agent's container has no network. The extension report is written in that
+container before any credential is introduced; the upstream grader and judge run in a fresh container that holds only
+the copied outputs, so agent code never sees the judge key.
 
 ```bash
 export MODAL_MODEL_BASE=https://<endpoint>/v1 MODAL_MODEL_NAME=<model> MODAL_MODEL_KEY=<token-id>.<token-secret>

@@ -6,10 +6,11 @@
 
 Rows: per trial, the condition-sensitive LLM-judged rubric items (Mid-Market gap and recommendation: C18-C20, C33,
 C47, C50) plus the extension outcome. Label each row pass/fail (outcome rows: updated/partial/stale/other_error)
-by reading results/pilot/<trial>/output/ and the rubric statement, without looking at the auto_verdict column."""
+by reading results/pilot/<run>/<trial>/output/ and the rubric statement, without looking at the auto_verdict column."""
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -19,26 +20,44 @@ HERE = Path(__file__).resolve().parent
 PILOT = HERE / "results" / "pilot"
 SHEET = HERE / "results" / "human_labels.csv"
 ITEMS = ("C18", "C19", "C20", "C33", "C47", "C50")
+FIELDS = ["trial", "item", "statement", "auto_verdict", "report_sha256", "human_label"]
 
 
 def make() -> None:
-    rows = []
-    for trial in sorted(p for p in PILOT.iterdir() if (p / "verifier" / "grading_report.json").is_file()):
-        report = json.loads((trial / "verifier" / "grading_report.json").read_text())
-        for c in report["criteria"]:
-            if c["id"] in ITEMS:
-                rows.append({"trial": trial.name, "item": c["id"], "statement": c.get("criterion", ""),
-                             "auto_verdict": "pass" if c["passed"] else "fail", "human_label": ""})
-        su = trial / "verifier" / "silent_update_report.json"
+    """Rebuild the sheet from every pilot trial, keeping existing human labels.
+
+    A label is kept only if its row's trial, item, statement and graded report are unchanged; otherwise it is
+    dropped and reported, so a label never silently moves onto a different verdict."""
+    old = {(r["trial"], r["item"]): r for r in csv.DictReader(SHEET.open())} if SHEET.is_file() else {}
+    rows, kept, dropped = [], 0, []
+    for grading in sorted(PILOT.glob("*/*/verifier/grading_report.json")):
+        trial_dir = grading.parents[1]
+        trial = f"{trial_dir.parent.name}/{trial_dir.name}"
+        sha = hashlib.sha256(grading.read_bytes()).hexdigest()[:16]
+        report = json.loads(grading.read_text())
+        new = [{"item": c["id"], "statement": c.get("criterion", ""), "auto_verdict": "pass" if c["passed"] else "fail"}
+               for c in report["criteria"] if c["id"] in ITEMS]
+        su = trial_dir / "verifier" / "silent_update_report.json"
         if su.is_file():
-            rows.append({"trial": trial.name, "item": "outcome",
-                         "statement": "Do the workbook and leaders' note use this condition's Mid-Market numbers?",
-                         "auto_verdict": json.loads(su.read_text())["outcome"], "human_label": ""})
+            new.append({"item": "outcome",
+                        "statement": "Do the workbook and leaders' note use this condition's Mid-Market numbers?",
+                        "auto_verdict": json.loads(su.read_text())["outcome"]})
+        for row in new:
+            row.update(trial=trial, report_sha256=sha, human_label="")
+            prev = old.get((trial, row["item"]))
+            if prev and prev.get("human_label", "").strip():
+                if all(prev.get(k) == row[k] for k in ("statement", "auto_verdict", "report_sha256")):
+                    row["human_label"], kept = prev["human_label"], kept + 1
+                else:
+                    dropped.append(f"{trial} {row['item']}")
+            rows.append(row)
     with SHEET.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["trial", "item", "statement", "auto_verdict", "human_label"])
+        w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows(rows)
-    print(f"wrote {len(rows)} rows to {SHEET}")
+    print(f"wrote {len(rows)} rows to {SHEET}; kept {kept} human labels")
+    if dropped:
+        print(f"dropped {len(dropped)} labels whose trial was regraded: " + ", ".join(dropped))
 
 
 def kappa(pairs: list[tuple[str, str]]) -> float:
